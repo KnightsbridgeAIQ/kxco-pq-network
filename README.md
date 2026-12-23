@@ -9,6 +9,7 @@
 [![Socket](https://socket.dev/api/badge/npm/package/kxco-pq-network)](https://socket.dev/npm/package/kxco-pq-network)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](./LICENSE)
 [![node](https://img.shields.io/node/v/kxco-pq-network.svg)](https://nodejs.org)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18606/badge)](https://www.bestpractices.dev/projects/18606)
 
 Verification modes for KXCO post-quantum envelopes, and the line between what is free and what is sold. The maths is free and stays free: `kxco-post-quantum` and `kxco-verify` are Apache-2.0, chain-agnostic, and work offline with no KXCO server anywhere in the path. What this package adds is the answer to the question a signature alone leaves open: **is this key still allowed to sign, today?** A signature made by a key revoked an hour ago still checks out mathematically, and `anchored+live` is how you find out.
 
