@@ -16,7 +16,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { mlDsa, fingerprint } from 'kxco-post-quantum'
 import {
   applyVerifyMode, readAnchor, networkConfig, KeyRegistry, KxcoPqNetworkError,
@@ -101,8 +101,8 @@ const anyEnvelope = fc.tuple(payload, anchoring).map(([p, a]) => ({ envelope: { 
 
 // ── properties ──────────────────────────────────────────────────────────────
 
-test('the harness fails a property that is false', () => {
-  assert.throws(() => fc.assert(fc.property(fc.integer(), (n) => n + 1 === n), { numRuns: 10 }))
+test('the harness fails a property that is false', async () => {
+  await assert.rejects(fc.assert(fc.property(fc.integer(), (n) => n + 1 === n), { numRuns: 10 }))
 })
 
 test('with a real signature check, each mode adds exactly its own requirement', async () => {
@@ -251,8 +251,8 @@ test('anchored+live: whatever a registry object reports, nothing but an active s
   }), PURE)
 })
 
-test('readAnchor: never throws on arbitrary input, and only returns a well-formed transaction hash', () => {
-  fc.assert(fc.property(fc.anything(), fc.anything(), (a, b) => {
+test('readAnchor: never throws on arbitrary input, and only returns a well-formed transaction hash', async () => {
+  await fc.assert(fc.property(fc.anything(), fc.anything(), (a, b) => {
     for (const input of [a, { anchor: a }, { chainAnchor: a }, { anchor: a, chainAnchor: b, chainId: b }]) {
       const r = readAnchor(input)
       if (r !== null && !(typeof r.txHash === 'string' && /^0x[0-9a-fA-F]{64}$/.test(r.txHash))) return false
