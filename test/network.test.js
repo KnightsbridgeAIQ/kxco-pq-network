@@ -48,7 +48,17 @@ test('trailing slashes on URLs are normalised away', () => {
 })
 
 test('a non-http URL is refused', () => {
-  assert.throws(() => networkConfig({ registryUrl: 'chain.kxco.ai' }), /must be an http\(s\) URL/)
+  assert.throws(() => networkConfig({ registryUrl: 'chain.kxco.ai' }), /must be an https URL/)
+})
+
+test('plain http is refused off this machine, for the registry and the relay', () => {
+  for (const url of ['http://chain.kxco.ai', 'http://10.0.0.5:8080', 'ftp://chain.kxco.ai']) {
+    assert.throws(() => networkConfig({ registryUrl: url }), /registryUrl must be an https URL/, url)
+    assert.throws(() => networkConfig({ relayUrl: url }), /relayUrl must be an https URL/, url)
+  }
+  for (const url of ['https://chain.kxco.ai', 'http://localhost:4000', 'http://127.0.0.1:4000', 'http://[::1]:4000']) {
+    assert.doesNotThrow(() => networkConfig({ registryUrl: url, relayUrl: url }), url)
+  }
 })
 
 test('the environment is the whole of what a customer sets to go live', () => {

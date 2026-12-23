@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (2026-12-23)
+
+Security hardening.
+
+- **`registryUrl` and `relayUrl` must be https.** The registry's answer decides whether a revoked key is still accepted, and the licence key travels with every request. `networkConfig` accepted any `http://` URL, so a registry configured over plain http would send the licence in clear text and let anyone on the path turn "revoked" into "active". A plain-http URL is now refused with `BAD_CONFIG`, except on the loopback interface (`localhost`, `127.0.0.1`, `[::1]`), where a mock or a local node runs. The defaults were already https, so a configuration that kept them is unaffected.
+
 ## 1.2.3 (2026-12-23)
 
 Dependencies. No change to the API or its behaviour.

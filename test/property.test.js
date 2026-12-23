@@ -28,7 +28,7 @@ const SIGNING = { numRuns: 40 }
 const PURE = { numRuns: 500 }
 
 const LICENCE = 'kxco_live_property_tests'
-const REGISTRY_URL = 'http://registry.invalid'
+const REGISTRY_URL = 'https://registry.invalid'
 
 const key = mlDsa.keypairFromMaster(new Uint8Array(32).fill(7), 'kxco-pq-network-property-tests-v1')
 const KID = fingerprint(key.publicKey)

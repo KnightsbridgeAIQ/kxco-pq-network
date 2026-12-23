@@ -24,6 +24,24 @@
 
 import { KxcoPqNetworkError } from './errors.js'
 
+// The registry's answer decides whether a revoked key is still accepted, and
+// the licence key travels with every request. Over plain http anyone on the
+// path could read the licence and turn "revoked" into "active", so a URL must
+// be https. Plain http is accepted only for this machine, where a mock or a
+// local node runs.
+function isLoopbackHost(hostname) {
+  return hostname === 'localhost' || hostname === '127.0.0.1' ||
+    hostname === '::1' || hostname === '[::1]'
+}
+
+function isSecureUrl(value) {
+  if (typeof value !== 'string') return false
+  let url
+  try { url = new URL(value) } catch { return false }
+  if (url.protocol === 'https:') return true
+  return url.protocol === 'http:' && isLoopbackHost(url.hostname)
+}
+
 /** Armature L1. The only chain this package will accept an anchor from. */
 export const CHAIN_ID = 1111111
 
@@ -82,8 +100,11 @@ export function networkConfig(config = {}) {
   }
 
   for (const [name, value] of [['registryUrl', registryUrl], ['relayUrl', relayUrl]]) {
-    if (typeof value !== 'string' || !/^https?:\/\//.test(value)) {
-      throw new KxcoPqNetworkError(`${name} must be an http(s) URL, got ${value}`, { code: 'BAD_CONFIG' })
+    if (!isSecureUrl(value)) {
+      throw new KxcoPqNetworkError(
+        `${name} must be an https URL (plain http is accepted only for localhost), got ${value}`,
+        { code: 'BAD_CONFIG' },
+      )
     }
   }
 
